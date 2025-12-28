@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gestion Commerciale</title>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .app-header {
+            background: white;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            color: #4f46e5;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .role-badge {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        
+        .client { background: #dbeafe; color: #1e40af; }
+        .admin { background: #dcfce7; color: #166534; }
+        
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .auth-container {
+            max-width: 100%;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .auth-title {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #4338ca;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+        }
+        
+        .btn-success {
+            background: #10b981;
+        }
+        
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+            width: auto;
+        }
+        
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+        .info { background: #dbeafe; color: #1e40af; }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #718096;
+            white-space: nowrap;
+            min-width: 100px;
+        }
+        
+        .nav-tab.active {
+            background: white;
+            color: #4f46e5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .product-card:active {
+            transform: scale(0.98);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 100px;
+            background: #f3f4f6;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 40px;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #1f2937;
+        }
+        
+        .product-price {
+            color: #10b981;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .product-stock {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+        
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #4f46e5;
+            background: white;
+            color: #4f46e5;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qty-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .qty-display {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+        
+        .cart-items {
+            margin-bottom: 20px;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        .cart-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #1f2937;
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4f46e5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            color: #1f2937;
+            margin-bottom: 5px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+    </style>
+    <!-- Include Supabase JS Library -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card">
+            <h2 class="auth-title">🔐 Connexion</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Identifiant</label>
+                <input type="text" id="loginId" class="form-input" placeholder="Votre identifiant">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input type="password" id="loginPassword" class="form-input" placeholder="Votre mot de passe">
+            </div>
+            
+            <button onclick="handleLogin()" class="btn" id="loginBtn">Se connecter</button>
+            
+            <div class="message" id="authMessage"></div>
+        </div>
+    </div>
+
+    <div id="appScreen" class="app-container" style="display: none;">
+        <div class="app-header">
+            <div class="header-title">🛒 Gestion Commerciale</div>
+            <div class="user-info">
+                <div>
+                    <strong id="userName"></strong>
+                    <div id="userRole" class="role-badge"></div>
+                </div>
+                <button onclick="logout()" class="btn btn-danger btn-sm">Déconnexion</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Rest of your HTML remains the same as before -->
+            <div id="clientDashboard" class="dashboard">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showClientTab('products')">📦 Produits</div>
+                    <div class="nav-tab" onclick="showClientTab('cart')">🛒 Panier</div>
+                    <div class="nav-tab" onclick="showClientTab('orders')">📋 Commandes</div>
+                </div>
+
+                <div id="clientProducts" class="tab-content">
+                    <div class="welcome-section">
+                        <h3>Bonjour, <span id="clientName"></span> !</h3>
+                        <p>Découvrez nos produits disponibles</p>
+                    </div>
+                    
+                    <div class="products-grid" id="productsList"></div>
+                </div>
+
+                <div id="clientCart" class="tab-content" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">🛒 Votre Panier</h3>
+                    <div class="cart-items" id="cartItems"></div>
+                    <div class="cart-total">Total: <span id="cartTotal">0.00</span> €</div>
+                    <button onclick="placeOrder()" class="btn btn-success" id="placeOrderBtn">Commander</button>
+                </div>
+
+                <div id="clientOrders" class="tab-content" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">📋 Mes Commandes</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N° Commande</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientOrdersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminDashboard" class="dashboard">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showAdminTab('dashboard')">📊 Dashboard</div>
+                    <div class="nav-tab" onclick="showAdminTab('clients')">👥 Clients</div>
+                    <div class="nav-tab" onclick="showAdminTab('products')">📦 Produits</div>
+                    <div class="nav-tab" onclick="showAdminTab('orders')">📋 Commandes</div>
+                </div>
+
+                <div id="adminDash" class="tab-content">
+                    <div class="welcome-section">
+                        <h3>Espace Administration</h3>
+                        <p>Gérez vos clients et produits</p>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: #4f46e5;">👥</div>
+                            <h4 class="stat-value" id="totalClients">0</h4>
+                            <p class="stat-label">Clients</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: #10b981;">📦</div>
+                            <h4 class="stat-value" id="totalProducts">0</h4>
+                            <p class="stat-label">Produits</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon" style="color: #f59e0b;">📋</div>
+                            <h4 class="stat-value" id="totalOrders">0</h4>
+                            <p class="stat-label">Commandes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminClients" class="tab-content" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>👥 Gestion des Clients</h3>
+                        <button onclick="showAddClientModal()" class="btn btn-sm">+ Ajouter</button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Société</th>
+                                    <th>Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="adminProducts" class="tab-content" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>📦 Gestion des Produits</h3>
+                        <button onclick="showAddProductModal()" class="btn btn-sm">+ Ajouter</button>
+                    </div>
+                    
+                    <div class="products-grid" id="adminProductsList"></div>
+                </div>
+
+                <div id="adminOrders" class="tab-content" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">📋 Toutes les Commandes</h3>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N° Commande</th>
+                                    <th>Client</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminOrdersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals remain the same -->
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">👥 Ajouter un Client</h3>
+                <button onclick="closeModal('addClientModal')" class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nom</label>
+                <input type="text" id="clientNom" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prénom</label>
+                <input type="text" id="clientPrenom" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Société</label>
+                <input type="text" id="clientSociete" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="clientEmail" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Identifiant (généré automatiquement)</label>
+                <input type="text" id="clientId" class="form-input" readonly style="background: #f3f4f6;">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mot de passe</label>
+                <input type="text" id="clientPassword" class="form-input">
+            </div>
+            <button onclick="addClient()" class="btn btn-success">Créer le client</button>
+        </div>
+    </div>
+
+    <div id="editClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 Modifier le Client</h3>
+                <button onclick="closeModal('editClientModal')" class="close-modal">&times;</button>
+            </div>
+            <input type="hidden" id="editClientIdHidden">
+            <div class="form-group">
+                <label class="form-label">Nom</label>
+                <input type="text" id="editClientNom" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prénom</label>
+                <input type="text" id="editClientPrenom" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Société</label>
+                <input type="text" id="editClientSociete" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="editClientEmail" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+                <input type="text" id="editClientPassword" class="form-input">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="updateClient()" class="btn btn-success" style="flex: 1;">Mettre à jour</button>
+                <button onclick="deleteClient()" class="btn btn-danger" style="flex: 1;">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📦 Ajouter un Produit</h3>
+                <button onclick="closeModal('addProductModal')" class="close-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nom du produit</label>
+                <input type="text" id="productName" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prix (€)</label>
+                <input type="number" id="productPrice" class="form-input" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Quantité en stock</label>
+                <input type="number" id="productQuantity" class="form-input" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="productDesc" class="form-input" rows="3"></textarea>
+            </div>
+            <button onclick="addProduct()" class="btn btn-success">Ajouter le produit</button>
+        </div>
+    </div>
+
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📝 Modifier le Produit</h3>
+                <button onclick="closeModal('editProductModal')" class="close-modal">&times;</button>
+            </div>
+            <input type="hidden" id="editProductIdHidden">
+            <div class="form-group">
+                <label class="form-label">Nom du produit</label>
+                <input type="text" id="editProductName" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prix (€)</label>
+                <input type="number" id="editProductPrice" class="form-input" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Quantité en stock</label>
+                <input type="number" id="editProductQuantity" class="form-input" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="editProductDesc" class="form-input" rows="3"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button onclick="updateProduct()" class="btn btn-success" style="flex: 1;">Mettre à jour</button>
+                <button onclick="deleteProduct()" class="btn btn-danger" style="flex: 1;">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">📋 Détails de la Commande</h3>
+                <button onclick="closeModal('orderDetailsModal')" class="close-modal">&times;</button>
+            </div>
+            <div id="orderDetailsContent"></div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let cart = {};
+        
+        // Configuration Supabase fixée
+        const SUPABASE_URL = 'https://mrrvdzwtntmcsulgjtlp.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_7QIxDNbfsjexkHpefuR3hA_nKmtXKnP';
+        
+        // Initialisation de Supabase
+        let supabaseClient = null;
+        
+        function initSupabase() {
+            try {
+                supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                console.log('Supabase initialisé avec succès');
+                return true;
+            } catch (error) {
+                console.error('Erreur lors de l\'initialisation de Supabase:', error);
+                return false;
+            }
+        }
+
+        async function generateClientId() {
+            const prefix = 'CL';
+            const timestamp = Date.now().toString(36).toUpperCase();
+            const random = Math.random().toString(36).substring(2, 5).toUpperCase();
+            return `${prefix}${timestamp}${random}`;
+        }
+
+        function showLoading(show) {
+            document.getElementById('loadingOverlay').style.display = show ? 'flex' : 'none';
+        }
+
+        function showMessage(type, text) {
+            const msg = document.getElementById('authMessage');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 4000);
+        }
+
+        async function handleLogin() {
+            const userId = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            
+            if (!userId || !password) {
+                showMessage('error', 'Identifiant et mot de passe requis');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                // Vérifier si Supabase est initialisé
+                if (!supabaseClient) {
+                    const initialized = initSupabase();
+                    if (!initialized) {
+                        showMessage('error', 'Erreur de connexion à la base de données');
+                        return;
+                    }
+                }
+                
+                if (userId === 'admin' && password === 'admin123') {
+                    currentUser = { id: 'admin', role: 'admin', name: 'Administrateur' };
+                    await showApp();
+                    return;
+                }
+                
+                const { data, error } = await supabaseClient
+                    .from('users')
+                    .select('*')
+                    .eq('id', userId)
+                    .single();
+                
+                if (error) {
+                    if (error.code === 'PGRST116') { // Aucun résultat
+                        showMessage('error', 'Identifiant invalide');
+                    } else {
+                        throw error;
+                    }
+                    return;
+                }
+                
+                if (data.password !== password) {
+                    showMessage('error', 'Mot de passe incorrect');
+                    return;
+                }
+                
+                currentUser = data;
+                await showApp();
+                
+            } catch (error) {
+                console.error('Erreur:', error);
+                showMessage('error', 'Erreur de connexion');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function showApp() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('appScreen').style.display = 'flex';
+            
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminDashboard').style.display = 'block';
+                document.getElementById('clientDashboard').style.display = 'none';
+                await loadAdminData();
+                showAdminTab('dashboard');
+            } else {
+                document.getElementById('clientDashboard').style.display = 'block';
+                document.getElementById('adminDashboard').style.display = 'none';
+                document.getElementById('clientName').textContent = `${currentUser.prenom} ${currentUser.nom}`;
+                await loadClientData();
+                showClientTab('products');
+            }
+            
+            document.getElementById('userName').textContent = currentUser.name || `${currentUser.prenom} ${currentUser.nom}`;
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? 'Admin' : 'Client';
+            document.getElementById('userRole').className = `role-badge ${currentUser.role}`;
+        }
+
+        function logout() {
+            currentUser = null;
+            cart = {};
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('loginId').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        async function loadAdminData() {
+            showLoading(true);
+            try {
+                const clientsResult = await supabaseClient.from('users').select('*', { count: 'exact' });
+                const productsResult = await supabaseClient.from('products').select('*', { count: 'exact' });
+                const ordersResult = await supabaseClient.from('orders').select('*', { count: 'exact' });
+                
+                document.getElementById('totalClients').textContent = clientsResult.count || 0;
+                document.getElementById('totalProducts').textContent = productsResult.count || 0;
+                document.getElementById('totalOrders').textContent = ordersResult.count || 0;
+                
+                await updateClientsTable();
+                await updateAdminProductsList();
+                await updateAdminOrdersList();
+            } catch (error) {
+                console.error('Erreur chargement données admin:', error);
+                showMessage('error', 'Erreur lors du chargement des données');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadClientData() {
+            showLoading(true);
+            try {
+                await updateProductsList();
+                await updateClientOrdersList();
+                loadCart();
+            } catch (error) {
+                console.error('Erreur chargement données client:', error);
+                showMessage('error', 'Erreur lors du chargement des données');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showAdminTab(tab) {
+            document.querySelectorAll('#adminDashboard .nav-tab').forEach(t => t.classList.remove('active'));
+            const tabs = ['dashboard', 'clients', 'products', 'orders'];
+            const index = tabs.indexOf(tab);
+            document.querySelectorAll('#adminDashboard .nav-tab')[index].classList.add('active');
+            
+            document.getElementById('adminDash').style.display = tab === 'dashboard' ? 'block' : 'none';
+            document.getElementById('adminClients').style.display = tab === 'clients' ? 'block' : 'none';
+            document.getElementById('adminProducts').style.display = tab === 'products' ? 'block' : 'none';
+            document.getElementById('adminOrders').style.display = tab === 'orders' ? 'block' : 'none';
+        }
+
+        function showClientTab(tab) {
+            document.querySelectorAll('#clientDashboard .nav-tab').forEach(t => t.classList.remove('active'));
+            const tabs = ['products', 'cart', 'orders'];
+            const index = tabs.indexOf(tab);
+            document.querySelectorAll('#clientDashboard .nav-tab')[index].classList.add('active');
+            
+            document.getElementById('clientProducts').style.display = tab === 'products' ? 'block' : 'none';
+            document.getElementById('clientCart').style.display = tab === 'cart' ? 'block' : 'none';
+            document.getElementById('clientOrders').style.display = tab === 'orders' ? 'block' : 'none';
+            
+            if (tab === 'cart') updateCartDisplay();
+        }
+
+        function showModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        async function showAddClientModal() {
+            const newId = await generateClientId();
+            document.getElementById('clientId').value = newId;
+            document.getElementById('clientNom').value = '';
+            document.getElementById('clientPrenom').value = '';
+            document.getElementById('clientSociete').value = '';
+            document.getElementById('clientEmail').value = '';
+            document.getElementById('clientPassword').value = '';
+            showModal('addClientModal');
+        }
+
+        async function addClient() {
+            const nom = document.getElementById('clientNom').value.trim();
+            const prenom = document.getElementById('clientPrenom').value.trim();
+            const societe = document.getElementById('clientSociete').value.trim();
+            const email = document.getElementById('clientEmail').value.trim();
+            const id = document.getElementById('clientId').value.trim();
+            const password = document.getElementById('clientPassword').value.trim();
+            
+            if (!nom || !prenom || !email || !password) {
+                alert('Nom, prénom, email et mot de passe requis');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const client = {
+                    id: id,
+                    nom: nom,
+                    prenom: prenom,
+                    societe: societe,
+                    email: email,
+                    password: password,
+                    role: 'client',
+                    created_at: new Date().toISOString()
+                };
+                
+                const { error } = await supabaseClient.from('users').insert([client]);
+                
+                if (error) throw error;
+                
+                closeModal('addClientModal');
+                await updateClientsTable();
+                await loadAdminData();
+                showMessage('success', `Client ${prenom} ${nom} créé avec succès (ID: ${id})`);
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la création du client');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function updateClientsTable() {
+            const tbody = document.getElementById('clientsTable');
+            tbody.innerHTML = '';
+            
+            try {
+                const { data: clients, error } = await supabaseClient
+                    .from('users')
+                    .select('*')
+                    .eq('role', 'client')
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (!clients) return;
+                
+                clients.forEach(client => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${client.id}</td>
+                        <td>${client.nom}</td>
+                        <td>${client.prenom}</td>
+                        <td>${client.societe || '-'}</td>
+                        <td>${client.email}</td>
+                        <td>
+                            <button onclick="editClient('${client.id}')" class="btn btn-sm">📝</button>
+                            <button onclick="removeClient('${client.id}')" class="btn btn-danger btn-sm">🗑️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function editClient(clientId) {
+            try {
+                const { data: client, error } = await supabaseClient
+                    .from('users')
+                    .select('*')
+                    .eq('id', clientId)
+                    .single();
+                
+                if (error) throw error;
+                
+                document.getElementById('editClientIdHidden').value = client.id;
+                document.getElementById('editClientNom').value = client.nom;
+                document.getElementById('editClientPrenom').value = client.prenom;
+                document.getElementById('editClientSociete').value = client.societe || '';
+                document.getElementById('editClientEmail').value = client.email;
+                document.getElementById('editClientPassword').value = '';
+                
+                showModal('editClientModal');
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function updateClient() {
+            const id = document.getElementById('editClientIdHidden').value;
+            const nom = document.getElementById('editClientNom').value.trim();
+            const prenom = document.getElementById('editClientPrenom').value.trim();
+            const societe = document.getElementById('editClientSociete').value.trim();
+            const email = document.getElementById('editClientEmail').value.trim();
+            const newPassword = document.getElementById('editClientPassword').value.trim();
+            
+            if (!nom || !prenom || !email) {
+                alert('Nom, prénom et email requis');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const updateData = {
+                    nom: nom,
+                    prenom: prenom,
+                    societe: societe,
+                    email: email,
+                    updated_at: new Date().toISOString()
+                };
+                
+                if (newPassword) {
+                    updateData.password = newPassword;
+                }
+                
+                const { error } = await supabaseClient
+                    .from('users')
+                    .update(updateData)
+                    .eq('id', id);
+                
+                if (error) throw error;
+                
+                closeModal('editClientModal');
+                await updateClientsTable();
+                showMessage('success', 'Client mis à jour');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la mise à jour');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function deleteClient() {
+            if (!confirm('Supprimer ce client ?')) return;
+            
+            const id = document.getElementById('editClientIdHidden').value;
+            showLoading(true);
+            
+            try {
+                const { error } = await supabaseClient
+                    .from('users')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) throw error;
+                
+                closeModal('editClientModal');
+                await updateClientsTable();
+                await loadAdminData();
+                showMessage('success', 'Client supprimé');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la suppression');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function removeClient(clientId) {
+            if (!confirm('Supprimer ce client ?')) return;
+            
+            showLoading(true);
+            try {
+                const { error } = await supabaseClient
+                    .from('users')
+                    .delete()
+                    .eq('id', clientId);
+                
+                if (error) throw error;
+                
+                await updateClientsTable();
+                await loadAdminData();
+                showMessage('success', 'Client supprimé');
+            } catch (error) {
+                console.error('Erreur:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function showAddProductModal() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productQuantity').value = '';
+            document.getElementById('productDesc').value = '';
+            showModal('addProductModal');
+        }
+
+        async function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const quantity = parseInt(document.getElementById('productQuantity').value);
+            const desc = document.getElementById('productDesc').value.trim();
+            
+            if (!name || isNaN(price) || isNaN(quantity)) {
+                alert('Nom, prix et quantité requis');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const product = {
+                    id: `PROD${Date.now()}`,
+                    name: name,
+                    price: price,
+                    quantity: quantity,
+                    description: desc,
+                    created_at: new Date().toISOString()
+                };
+                
+                const { error } = await supabaseClient.from('products').insert([product]);
+                
+                if (error) throw error;
+                
+                closeModal('addProductModal');
+                await updateAdminProductsList();
+                await updateProductsList();
+                await loadAdminData();
+                showMessage('success', 'Produit ajouté');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de l\'ajout du produit');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function updateAdminProductsList() {
+            const container = document.getElementById('adminProductsList');
+            container.innerHTML = '';
+            
+            try {
+                const { data: products, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (!products) return;
+                
+                products.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.style.cursor = 'pointer';
+                    card.onclick = () => editProduct(product.id);
+                    card.innerHTML = `
+                        <div class="product-image">📦</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${product.price.toFixed(2)} €</div>
+                        <div class="product-stock">Stock: ${product.quantity}</div>
+                        <div style="margin-top: 10px; color: #6b7280; font-size: 12px;">${product.description || ''}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function updateProductsList() {
+            const container = document.getElementById('productsList');
+            container.innerHTML = '';
+            
+            try {
+                const { data: products, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('name', { ascending: true });
+                
+                if (error) throw error;
+                
+                if (!products) return;
+                
+                products.forEach(product => {
+                    const quantity = cart[product.id] || 0;
+                    
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <div class="product-image">📦</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-price">${product.price.toFixed(2)} €</div>
+                        <div class="product-stock">Disponible: ${product.quantity}</div>
+                        <div class="quantity-controls">
+                            <button class="qty-btn" onclick="updateQuantity('${product.id}', -1)" ${quantity === 0 ? 'disabled' : ''}>-</button>
+                            <span class="qty-display">${quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity('${product.id}', 1)" ${product.quantity <= quantity ? 'disabled' : ''}>+</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function editProduct(productId) {
+            try {
+                const { data: product, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .eq('id', productId)
+                    .single();
+                
+                if (error) throw error;
+                
+                document.getElementById('editProductIdHidden').value = product.id;
+                document.getElementById('editProductName').value = product.name;
+                document.getElementById('editProductPrice').value = product.price;
+                document.getElementById('editProductQuantity').value = product.quantity;
+                document.getElementById('editProductDesc').value = product.description || '';
+                
+                showModal('editProductModal');
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function updateProduct() {
+            const id = document.getElementById('editProductIdHidden').value;
+            const name = document.getElementById('editProductName').value.trim();
+            const price = parseFloat(document.getElementById('editProductPrice').value);
+            const quantity = parseInt(document.getElementById('editProductQuantity').value);
+            const desc = document.getElementById('editProductDesc').value.trim();
+            
+            if (!name || isNaN(price) || isNaN(quantity)) {
+                alert('Nom, prix et quantité requis');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .update({
+                        name: name,
+                        price: price,
+                        quantity: quantity,
+                        description: desc,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', id);
+                
+                if (error) throw error;
+                
+                closeModal('editProductModal');
+                await updateAdminProductsList();
+                await updateProductsList();
+                showMessage('success', 'Produit mis à jour');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la mise à jour');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function deleteProduct() {
+            if (!confirm('Supprimer ce produit ?')) return;
+            
+            const id = document.getElementById('editProductIdHidden').value;
+            showLoading(true);
+            
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) throw error;
+                
+                closeModal('editProductModal');
+                await updateAdminProductsList();
+                await updateProductsList();
+                await loadAdminData();
+                showMessage('success', 'Produit supprimé');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la suppression');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem(`cart:${currentUser.id}`);
+            cart = saved ? JSON.parse(saved) : {};
+        }
+
+        function saveCart() {
+            localStorage.setItem(`cart:${currentUser.id}`, JSON.stringify(cart));
+        }
+
+        async function updateQuantity(productId, change) {
+            try {
+                const { data: product, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .eq('id', productId)
+                    .single();
+                
+                if (error) throw error;
+                
+                const currentQty = cart[productId] || 0;
+                const newQty = currentQty + change;
+                
+                if (newQty < 0) return;
+                if (newQty > product.quantity) return;
+                
+                if (newQty === 0) {
+                    delete cart[productId];
+                } else {
+                    cart[productId] = newQty;
+                }
+                
+                saveCart();
+                await updateProductsList();
+                updateCartDisplay();
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function updateCartDisplay() {
+            const container = document.getElementById('cartItems');
+            container.innerHTML = '';
+            
+            let total = 0;
+            const productIds = Object.keys(cart);
+            
+            for (const productId of productIds) {
+                try {
+                    const { data: product, error } = await supabaseClient
+                        .from('products')
+                        .select('*')
+                        .eq('id', productId)
+                        .single();
+                    
+                    if (error) continue;
+                    
+                    const quantity = cart[productId];
+                    const subtotal = product.price * quantity;
+                    total += subtotal;
+                    
+                    const item = document.createElement('div');
+                    item.className = 'cart-item';
+                    item.innerHTML = `
+                        <div>
+                            <strong>${product.name}</strong><br>
+                            <small>${product.price.toFixed(2)} € × ${quantity}</small>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-weight: bold;">${subtotal.toFixed(2)} €</span>
+                            <button onclick="updateQuantity('${productId}', -${quantity})" class="btn btn-danger btn-sm">🗑️</button>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                } catch (error) {
+                    console.error('Erreur:', error);
+                }
+            }
+            
+            document.getElementById('cartTotal').textContent = total.toFixed(2);
+            document.getElementById('placeOrderBtn').disabled = productIds.length === 0;
+        }
+
+        async function placeOrder() {
+            if (Object.keys(cart).length === 0) return;
+            
+            showLoading(true);
+            
+            try {
+                const orderId = `ORDER${Date.now()}`;
+                const orderItems = [];
+                let total = 0;
+                
+                // Vérifier la disponibilité et réduire le stock
+                for (const [productId, quantity] of Object.entries(cart)) {
+                    const { data: product, error } = await supabaseClient
+                        .from('products')
+                        .select('*')
+                        .eq('id', productId)
+                        .single();
+                    
+                    if (error) throw error;
+                    
+                    if (product.quantity < quantity) {
+                        alert(`Stock insuffisant pour ${product.name}`);
+                        return;
+                    }
+                    
+                    // Mettre à jour le stock
+                    const { error: updateError } = await supabaseClient
+                        .from('products')
+                        .update({ 
+                            quantity: product.quantity - quantity,
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq('id', productId);
+                    
+                    if (updateError) throw updateError;
+                    
+                    const subtotal = product.price * quantity;
+                    total += subtotal;
+                    
+                    orderItems.push({
+                        product_id: product.id,
+                        product_name: product.name,
+                        price: product.price,
+                        quantity: quantity,
+                        subtotal: subtotal
+                    });
+                }
+                
+                // Créer la commande
+                const order = {
+                    id: orderId,
+                    client_id: currentUser.id,
+                    client_name: `${currentUser.prenom} ${currentUser.nom}`,
+                    items: orderItems,
+                    total: total,
+                    status: 'En attente',
+                    created_at: new Date().toISOString()
+                };
+                
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .insert([order]);
+                
+                if (error) throw error;
+                
+                cart = {};
+                saveCart();
+                
+                await updateProductsList();
+                updateCartDisplay();
+                await updateClientOrdersList();
+                
+                showMessage('success', `Commande passée avec succès !`);
+                showClientTab('orders');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la commande');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function updateClientOrdersList() {
+            const tbody = document.getElementById('clientOrdersTable');
+            tbody.innerHTML = '';
+            
+            try {
+                const { data: orders, error } = await supabaseClient
+                    .from('orders')
+                    .select('*')
+                    .eq('client_id', currentUser.id)
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (!orders) return;
+                
+                orders.forEach(order => {
+                    const statusColor = order.status === 'Livré' ? '#d1fae5' : order.status === 'En cours' ? '#fef3c7' : '#f3f4f6';
+                    const statusTextColor = order.status === 'Livré' ? '#065f46' : order.status === 'En cours' ? '#92400e' : '#6b7280';
+                    
+                    const row = document.createElement('tr');
+                    row.style.cursor = 'pointer';
+                    row.onclick = () => showOrderDetails(order.id);
+                    row.innerHTML = `
+                        <td>${order.id}</td>
+                        <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                        <td>${order.total.toFixed(2)} €</td>
+                        <td><span style="padding: 4px 8px; border-radius: 12px; background: ${statusColor}; color: ${statusTextColor};">${order.status}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function updateAdminOrdersList() {
+            const tbody = document.getElementById('adminOrdersTable');
+            tbody.innerHTML = '';
+            
+            try {
+                const { data: orders, error } = await supabaseClient
+                    .from('orders')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                
+                if (error) throw error;
+                
+                if (!orders) return;
+                
+                orders.forEach(order => {
+                    const statusColor = order.status === 'Livré' ? '#d1fae5' : order.status === 'En cours' ? '#fef3c7' : '#f3f4f6';
+                    const statusTextColor = order.status === 'Livré' ? '#065f46' : order.status === 'En cours' ? '#92400e' : '#6b7280';
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${order.id}</td>
+                        <td>${order.client_name}</td>
+                        <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                        <td>${order.total.toFixed(2)} €</td>
+                        <td><span style="padding: 4px 8px; border-radius: 12px; background: ${statusColor}; color: ${statusTextColor};">${order.status}</span></td>
+                        <td>
+                            <button onclick="showOrderDetails('${order.id}')" class="btn btn-sm">👁️</button>
+                            <button onclick="changeOrderStatus('${order.id}')" class="btn btn-sm">📝</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function showOrderDetails(orderId) {
+            try {
+                const { data: order, error } = await supabaseClient
+                    .from('orders')
+                    .select('*')
+                    .eq('id', orderId)
+                    .single();
+                
+                if (error) throw error;
+                
+                let itemsHtml = '';
+                order.items.forEach(item => {
+                    itemsHtml += `
+                        <div style="padding: 10px; background: #f8fafc; margin-bottom: 8px; border-radius: 8px;">
+                            <strong>${item.product_name}</strong><br>
+                            ${item.price.toFixed(2)} € × ${item.quantity} = ${item.subtotal.toFixed(2)} €
+                        </div>
+                    `;
+                });
+                
+                const content = document.getElementById('orderDetailsContent');
+                content.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>N° Commande:</strong> ${order.id}</p>
+                        <p><strong>Client:</strong> ${order.client_name}</p>
+                        <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+                        <p><strong>Statut:</strong> ${order.status}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <h4>Produits:</h4>
+                        ${itemsHtml}
+                    </div>
+                    
+                    <div style="text-align: right; font-size: 20px; font-weight: bold; padding-top: 15px; border-top: 2px solid #e2e8f0;">
+                        Total: ${order.total.toFixed(2)} €
+                    </div>
+                `;
+                
+                showModal('orderDetailsModal');
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        async function changeOrderStatus(orderId) {
+            const newStatus = prompt('Nouveau statut (En attente / En cours / Livré):');
+            if (!newStatus) return;
+            
+            if (!['En attente', 'En cours', 'Livré'].includes(newStatus)) {
+                alert('Statut invalide');
+                return;
+            }
+            
+            showLoading(true);
+            
+            try {
+                const { error } = await supabaseClient
+                    .from('orders')
+                    .update({ 
+                        status: newStatus,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', orderId);
+                
+                if (error) throw error;
+                
+                await updateAdminOrdersList();
+                showMessage('success', 'Statut mis à jour');
+            } catch (error) {
+                console.error('Erreur:', error);
+                alert('Erreur lors de la mise à jour');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Initialiser Supabase au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+            initSupabase();
+        });
+
+        document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>
